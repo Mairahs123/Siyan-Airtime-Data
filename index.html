@@ -3,232 +3,134 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pi Airtime & Data - Nigeria</title>
+  <title>Pi Airtime & Data</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
     body { font-family: 'Inter', system-ui, sans-serif; }
-    .gradient-bg { background: linear-gradient(135deg, #10b981, #059669); }
-    .card-hover { transition: all 0.3s ease; }
-    .card-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1); }
+    .pi-green { background: linear-gradient(135deg, #10b981, #059669); }
+    .pi-header { background: linear-gradient(to right, #18181b, #27272a); }
   </style>
 </head>
-<body class="bg-zinc-950 text-white min-h-screen">
+<body class="bg-black text-white min-h-screen pb-20">
 
-  <!-- NAVBAR -->
-  <nav class="bg-black border-b border-zinc-800 sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+  <!-- Header with Pi Login -->
+  <div class="pi-header border-b border-zinc-800 px-4 py-4 sticky top-0 z-50">
+    <div class="flex items-center justify-between max-w-md mx-auto">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 bg-emerald-500 rounded-2xl flex items-center justify-center text-2xl">📱</div>
+        <div class="w-9 h-9 bg-emerald-500 rounded-2xl flex items-center justify-center text-xl shadow-inner">📱</div>
         <div>
           <h1 class="text-2xl font-bold tracking-tight">Pi Airtime</h1>
-          <p class="text-xs text-emerald-400 -mt-1">Powered by Pi Testnet</p>
+          <p class="text-emerald-400 text-xs -mt-1">Nigeria • Testnet</p>
         </div>
       </div>
-      
-      <div class="flex items-center gap-4">
-        <button onclick="toggleMode()" id="modeBtn"
-          class="px-5 py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 rounded-2xl text-sm font-medium flex items-center gap-2">
-          <i class="fas fa-user"></i>
-          <span id="modeText">User Mode</span>
-        </button>
-        <div class="flex items-center gap-2 bg-zinc-900 px-4 py-2 rounded-2xl">
-          <div class="w-7 h-7 bg-emerald-500 rounded-full flex items-center justify-center text-xs font-bold">P</div>
+
+      <div id="userSection" class="hidden items-center gap-3">
+        <div onclick="showUserMenu()" class="flex items-center gap-2 bg-zinc-900 px-4 py-2 rounded-3xl cursor-pointer hover:bg-zinc-800">
+          <div class="w-7 h-7 bg-emerald-500 rounded-full flex items-center justify-center text-xs font-bold">👤</div>
           <div>
-            <p class="text-sm font-medium">Pi Testnet</p>
-            <p class="text-xs text-emerald-400">₿ 124.85</p>
+            <p id="username" class="text-sm font-medium">piuser123.pi</p>
+            <p class="text-xs text-emerald-400">Logged in</p>
           </div>
         </div>
       </div>
+
+      <button onclick="loginWithPi()" id="loginBtn"
+        class="flex items-center gap-2 bg-white text-black px-5 py-3 rounded-3xl font-semibold text-sm hover:bg-zinc-200 transition-all active:scale-95">
+        <i class="fas fa-sign-in-alt"></i>
+        <span>Login with Pi</span>
+      </button>
     </div>
-  </nav>
+  </div>
 
-  <div class="max-w-7xl mx-auto px-6 py-8">
+  <div class="max-w-md mx-auto px-4 pt-6">
 
-    <!-- USER MODE -->
-    <div id="userMode" class="space-y-8">
-      <div class="text-center">
-        <h2 class="text-5xl font-bold mb-2">Siyan Airtime & Data</h2>
-        <p class="text-emerald-400 text-xl">Cikakken sabis mai sauri tare da Pi Testnet</p>
+    <!-- Balance -->
+    <div class="bg-zinc-900 rounded-3xl p-5 mb-8 flex justify-between items-center">
+      <div>
+        <p class="text-zinc-400 text-sm">Pi Balance</p>
+        <p id="piBalance" class="text-3xl font-bold text-emerald-400">124.85 π</p>
       </div>
-
-      <!-- BUY CARD -->
-      <div class="max-w-2xl mx-auto">
-        <div class="bg-zinc-900 rounded-3xl p-8 border border-emerald-500/30 card-hover">
-          <div class="flex justify-between items-center mb-8">
-            <div class="flex gap-4">
-              <button onclick="setType(0)" id="airtimeBtn"
-                class="px-8 py-3 rounded-2xl font-semibold transition-all active:scale-95">Airtime</button>
-              <button onclick="setType(1)" id="dataBtn"
-                class="px-8 py-3 rounded-2xl font-semibold transition-all active:scale-95">Data</button>
-            </div>
-            <div class="text-right">
-              <p class="text-sm text-zinc-400">Available Balance</p>
-              <p class="text-2xl font-bold text-emerald-400">₦12,450</p>
-            </div>
-          </div>
-
-          <div class="space-y-6">
-            <!-- Network -->
-            <div>
-              <label class="block text-sm text-zinc-400 mb-2">Zaɓi Network</label>
-              <div class="grid grid-cols-4 gap-3" id="networkGrid">
-                <!-- Populated by JS -->
-              </div>
-            </div>
-
-            <!-- Phone -->
-            <div>
-              <label class="block text-sm text-zinc-400 mb-2">Lambar wayar</label>
-              <input id="phoneInput" type="tel" 
-                class="w-full bg-zinc-800 border border-zinc-700 focus:border-emerald-500 rounded-2xl px-6 py-5 text-lg outline-none"
-                placeholder="0801 234 5678" maxlength="11">
-            </div>
-
-            <!-- Amount -->
-            <div>
-              <label class="block text-sm text-zinc-400 mb-2">Adadin Kuɗi (₦)</label>
-              <div class="flex gap-3">
-                <button onclick="quickAmount(100)" class="flex-1 bg-zinc-800 hover:bg-zinc-700 py-4 rounded-2xl text-lg font-medium">₦100</button>
-                <button onclick="quickAmount(200)" class="flex-1 bg-zinc-800 hover:bg-zinc-700 py-4 rounded-2xl text-lg font-medium">₦200</button>
-                <button onclick="quickAmount(500)" class="flex-1 bg-zinc-800 hover:bg-zinc-700 py-4 rounded-2xl text-lg font-medium">₦500</button>
-                <button onclick="quickAmount(1000)" class="flex-1 bg-zinc-800 hover:bg-zinc-700 py-4 rounded-2xl text-lg font-medium">₦1,000</button>
-              </div>
-              <input id="amountInput" type="number" value="500"
-                class="w-full mt-4 bg-zinc-800 border border-zinc-700 focus:border-emerald-500 rounded-2xl px-6 py-5 text-2xl outline-none text-center">
-            </div>
-
-            <button onclick="initiatePayment()" 
-              class="w-full bg-emerald-600 hover:bg-emerald-500 py-7 text-2xl font-bold rounded-3xl transition-all active:scale-95 flex items-center justify-center gap-3">
-              <i class="fas fa-bolt"></i>
-              <span>SAYAR DA KUɗI TA PI TESTNET</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Recent Transactions -->
-      <div class="max-w-2xl mx-auto">
-        <h3 class="text-xl font-semibold mb-4 px-2">Recent Transactions</h3>
-        <div id="recentTx" class="space-y-3">
-          <!-- JS populated -->
-        </div>
+      <div class="text-right">
+        <p class="text-xs text-zinc-400">Available</p>
+        <p class="text-emerald-400 font-medium">₦12,450</p>
       </div>
     </div>
 
-    <!-- ADMIN MODE -->
-    <div id="adminMode" class="hidden space-y-8">
-      <div class="flex justify-between items-end">
-        <div>
-          <h2 class="text-4xl font-bold">Admin Dashboard</h2>
-          <p class="text-zinc-400">Overview - Pi Airtime Nigeria</p>
-        </div>
-        <div class="text-right">
-          <p class="text-sm text-zinc-400">Total Revenue Today</p>
-          <p class="text-4xl font-bold text-emerald-400">₦248,750</p>
-        </div>
+    <!-- Amount Section -->
+    <div class="mb-8">
+      <p class="text-zinc-400 text-sm mb-3">Adadin Kuɗi (₦)</p>
+      <div class="grid grid-cols-4 gap-3 mb-6">
+        <button onclick="quickAmount(100)" class="bg-zinc-900 hover:bg-zinc-800 py-4 rounded-2xl text-sm font-medium">₦100</button>
+        <button onclick="quickAmount(200)" class="bg-zinc-900 hover:bg-zinc-800 py-4 rounded-2xl text-sm font-medium">₦200</button>
+        <button onclick="quickAmount(500)" class="bg-zinc-900 hover:bg-zinc-800 py-4 rounded-2xl text-sm font-medium ring-2 ring-emerald-500">₦500</button>
+        <button onclick="quickAmount(1000)" class="bg-zinc-900 hover:bg-zinc-800 py-4 rounded-2xl text-sm font-medium">₦1,000</button>
       </div>
 
-      <!-- Stats -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div class="bg-zinc-900 rounded-3xl p-6 border border-zinc-800">
-          <div class="flex justify-between">
-            <div>
-              <p class="text-zinc-400">Total Users</p>
-              <p class="text-4xl font-bold mt-2">1,284</p>
-            </div>
-            <i class="fas fa-users text-4xl text-emerald-500"></i>
-          </div>
-        </div>
-        <div class="bg-zinc-900 rounded-3xl p-6 border border-zinc-800">
-          <div class="flex justify-between">
-            <div>
-              <p class="text-zinc-400">Today Sales</p>
-              <p class="text-4xl font-bold mt-2">87</p>
-            </div>
-            <i class="fas fa-shopping-cart text-4xl text-emerald-500"></i>
-          </div>
-        </div>
-        <div class="bg-zinc-900 rounded-3xl p-6 border border-zinc-800">
-          <div class="flex justify-between">
-            <div>
-              <p class="text-zinc-400">Pi Received</p>
-              <p class="text-4xl font-bold mt-2">₿ 342.8</p>
-            </div>
-            <i class="fas fa-coins text-4xl text-emerald-500"></i>
-          </div>
-        </div>
-        <div class="bg-zinc-900 rounded-3xl p-6 border border-zinc-800">
-          <div class="flex justify-between">
-            <div>
-              <p class="text-zinc-400">Pending</p>
-              <p class="text-4xl font-bold mt-2 text-amber-400">12</p>
-            </div>
-            <i class="fas fa-clock text-4xl text-amber-400"></i>
-          </div>
-        </div>
+      <div class="bg-zinc-900 rounded-3xl p-6">
+        <input id="amountInput" type="number" value="500"
+          class="w-full bg-transparent text-6xl font-bold text-center outline-none">
       </div>
+    </div>
 
-      <!-- Transactions Table -->
-      <div class="bg-zinc-900 rounded-3xl overflow-hidden">
-        <div class="px-8 py-5 border-b border-zinc-800 flex justify-between items-center">
-          <h3 class="text-xl font-semibold">Recent Transactions</h3>
-          <button onclick="refreshAdmin()" class="text-emerald-400 hover:text-emerald-300 text-sm flex items-center gap-2">
-            <i class="fas fa-sync"></i> Refresh
-          </button>
-        </div>
-        <table class="w-full">
-          <thead>
-            <tr class="border-b border-zinc-800 text-zinc-400 text-sm">
-              <th class="text-left py-5 px-8">Date</th>
-              <th class="text-left py-5 px-8">User</th>
-              <th class="text-left py-5 px-8">Network</th>
-              <th class="text-left py-5 px-8">Phone</th>
-              <th class="text-left py-5 px-8">Amount</th>
-              <th class="text-left py-5 px-8">Status</th>
-            </tr>
-          </thead>
-          <tbody id="adminTable" class="text-sm">
-            <!-- JS populated -->
-          </tbody>
-        </table>
+    <!-- Network Selection -->
+    <div class="mb-6">
+      <p class="text-zinc-400 text-sm mb-3">Zaɓi Network</p>
+      <div class="grid grid-cols-4 gap-3" id="networkGrid"></div>
+    </div>
+
+    <!-- Phone Number -->
+    <div class="mb-8">
+      <p class="text-zinc-400 text-sm mb-2">Lambar Wayar</p>
+      <input id="phoneInput" type="tel" maxlength="11"
+        class="w-full bg-zinc-900 border border-zinc-700 focus:border-emerald-500 rounded-3xl px-6 py-5 text-lg outline-none"
+        placeholder="08012345678">
+    </div>
+
+    <!-- Big Green Button -->
+    <button onclick="initiatePayment()" 
+      class="w-full pi-green py-7 rounded-3xl text-xl font-bold flex items-center justify-center gap-3 shadow-lg shadow-emerald-500/30 active:scale-95 transition-all">
+      <i class="fas fa-bolt text-2xl"></i>
+      SAYAR DA KUɗi TA PI TESTNET
+    </button>
+
+    <!-- Recent Transactions -->
+    <div class="mt-10">
+      <p class="text-zinc-400 text-sm mb-4">Recent Transactions</p>
+      <div id="recentTx" class="space-y-4">
+        <!-- Populated by JS -->
       </div>
     </div>
 
   </div>
 
-  <!-- PAYMENT MODAL -->
-  <div id="paymentModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50">
-    <div class="bg-zinc-900 rounded-3xl max-w-md w-full mx-4 overflow-hidden">
-      <div class="p-8 text-center">
-        <div class="mx-auto w-20 h-20 bg-emerald-500/10 rounded-2xl flex items-center justify-center mb-6">
-          <i class="fas fa-check-circle text-emerald-500 text-5xl"></i>
-        </div>
-        <h3 class="text-2xl font-bold mb-2">Confirm Payment</h3>
-        <p class="text-zinc-400 mb-8" id="modalDetails"></p>
+  <!-- Login Success Toast -->
+  <div id="loginToast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-emerald-600 text-white px-6 py-4 rounded-3xl shadow-2xl flex items-center gap-3 z-50">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastText" class="font-medium">Logged in successfully with Pi!</span>
+  </div>
 
-        <div class="bg-zinc-800 rounded-2xl p-6 mb-8 text-left space-y-3">
-          <div class="flex justify-between">
-            <span class="text-zinc-400">Amount</span>
-            <span class="font-semibold" id="modalAmount"></span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-zinc-400">Network</span>
-            <span class="font-semibold" id="modalNetwork"></span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-zinc-400">Phone</span>
-            <span class="font-semibold" id="modalPhone"></span>
-          </div>
+  <!-- Payment Confirmation Modal -->
+  <div id="paymentModal" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-50 px-4">
+    <div class="bg-zinc-900 rounded-3xl w-full max-w-md">
+      <div class="p-8 text-center">
+        <div class="w-20 h-20 mx-auto bg-emerald-500/10 rounded-2xl flex items-center justify-center mb-6">
+          <i class="fas fa-check-circle text-emerald-500 text-6xl"></i>
+        </div>
+        <h3 class="text-2xl font-bold mb-1">Tabbatar da Biya</h3>
+        <p class="text-zinc-400" id="modalDetails"></p>
+
+        <div class="my-8 bg-zinc-800 rounded-2xl p-6 space-y-4 text-left">
+          <div class="flex justify-between"><span class="text-zinc-400">Network</span><span id="modalNetwork" class="font-medium"></span></div>
+          <div class="flex justify-between"><span class="text-zinc-400">Lambar</span><span id="modalPhone" class="font-medium"></span></div>
+          <div class="flex justify-between"><span class="text-zinc-400">Amount</span><span id="modalAmount" class="font-bold text-emerald-400"></span></div>
         </div>
 
         <button onclick="completePayment()" 
-          class="w-full py-6 bg-emerald-600 hover:bg-emerald-500 rounded-3xl text-xl font-bold mb-4">
+          class="w-full py-6 bg-emerald-600 hover:bg-emerald-500 rounded-3xl text-lg font-bold">
           PAY WITH PI TESTNET
         </button>
-        <button onclick="closeModal()" 
-          class="w-full py-6 border border-zinc-700 hover:bg-zinc-800 rounded-3xl text-xl font-medium">
+        <button onclick="closeModal()" class="w-full mt-4 py-6 text-zinc-400 hover:text-white">
           Cancel
         </button>
       </div>
@@ -236,69 +138,81 @@
   </div>
 
   <script>
-    // Tailwind Script
-    tailwind.config = {
-      content: [],
-      theme: {
-        extend: {}
-      }
-    }
-
-    let currentMode = 'user';
-    let selectedNetwork = 'MTN';
-    let isData = false;
+    let selectedNetwork = "MTN";
+    let isLoggedIn = false;
 
     const networks = [
-      {name: 'MTN', color: 'bg-yellow-500'},
-      {name: 'Airtel', color: 'bg-red-500'},
-      {name: 'Glo', color: 'bg-green-500'},
-      {name: '9mobile', color: 'bg-purple-500'}
+      {name: "MTN", color: "bg-yellow-500"},
+      {name: "Airtel", color: "bg-red-500"},
+      {name: "Glo", color: "bg-green-500"},
+      {name: "9mobile", color: "bg-purple-500"}
     ];
 
     function populateNetworks() {
-      const grid = document.getElementById('networkGrid');
-      grid.innerHTML = '';
+      const container = document.getElementById('networkGrid');
+      container.innerHTML = '';
       networks.forEach(net => {
+        const isSelected = net.name === selectedNetwork;
         const div = document.createElement('div');
-        div.className = `p-4 text-center rounded-2xl cursor-pointer transition-all ${selectedNetwork === net.name ? 'ring-2 ring-emerald-500 bg-zinc-800' : 'bg-zinc-800 hover:bg-zinc-700'}`;
+        div.className = `text-center p-4 rounded-2xl cursor-pointer transition-all ${isSelected ? 'bg-zinc-800 ring-2 ring-emerald-500' : 'bg-zinc-900 hover:bg-zinc-800'}`;
         div.innerHTML = `
-          <div class="w-8 h-8 mx-auto mb-2 ${net.color} rounded-xl"></div>
-          <p class="font-medium">${net.name}</p>
+          <div class="w-12 h-12 mx-auto mb-2 ${net.color} rounded-2xl flex items-center justify-center text-2xl shadow-inner">📶</div>
+          <p class="font-medium text-sm">${net.name}</p>
         `;
         div.onclick = () => {
           selectedNetwork = net.name;
           populateNetworks();
         };
-        grid.appendChild(div);
+        container.appendChild(div);
       });
     }
 
-    function setType(type) {
-      isData = type === 1;
-      document.getElementById('airtimeBtn').classList.toggle('bg-emerald-600', !isData);
-      document.getElementById('airtimeBtn').classList.toggle('text-white', !isData);
-      document.getElementById('dataBtn').classList.toggle('bg-emerald-600', isData);
-      document.getElementById('dataBtn').classList.toggle('text-white', isData);
+    function quickAmount(amount) {
+      if (!isLoggedIn) {
+        alert("Please login with Pi first!");
+        return;
+      }
+      document.getElementById('amountInput').value = amount;
     }
 
-    function quickAmount(amt) {
-      document.getElementById('amountInput').value = amt;
+    function loginWithPi() {
+      if (isLoggedIn) return;
+      
+      // Simulate Pi login
+      isLoggedIn = true;
+      document.getElementById('loginBtn').classList.add('hidden');
+      document.getElementById('userSection').classList.remove('hidden');
+      document.getElementById('username').textContent = "piuser123.pi";
+      
+      // Show toast
+      const toast = document.getElementById('loginToast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    function showUserMenu() {
+      alert("👤 Pi Account: piuser123.pi\nBalance: 124.85 π\n\nYou are using Pi Testnet");
     }
 
     function initiatePayment() {
-      const phone = document.getElementById('phoneInput').value;
+      if (!isLoggedIn) {
+        alert("📲 Please login with Pi to continue!");
+        return;
+      }
+
+      const phone = document.getElementById('phoneInput').value.trim();
       const amount = document.getElementById('amountInput').value;
-      
-      if (!phone || phone.length < 11) {
+
+      if (!phone || phone.length < 10) {
         alert("📞 Shigar da lambar wayar daidai!");
         return;
       }
-      
-      document.getElementById('modalDetails').innerHTML = `${isData ? 'Data' : 'Airtime'} • ${selectedNetwork}`;
-      document.getElementById('modalAmount').textContent = `₦${amount}`;
+
       document.getElementById('modalNetwork').textContent = selectedNetwork;
       document.getElementById('modalPhone').textContent = phone;
-      
+      document.getElementById('modalAmount').textContent = `₦${amount}`;
+      document.getElementById('modalDetails').textContent = `${selectedNetwork} Airtime/Data`;
+
       document.getElementById('paymentModal').classList.remove('hidden');
     }
 
@@ -308,17 +222,15 @@
 
     function completePayment() {
       closeModal();
-      
       const amount = document.getElementById('amountInput').value;
       const phone = document.getElementById('phoneInput').value;
-      
-      // Add to recent transactions
-      const txList = document.getElementById('recentTx');
-      const tx = document.createElement('div');
-      tx.className = "bg-zinc-900 border border-emerald-500/30 rounded-2xl p-5 flex items-center justify-between";
-      tx.innerHTML = `
+
+      const txContainer = document.getElementById('recentTx');
+      const newTx = document.createElement('div');
+      newTx.className = "bg-zinc-900 rounded-2xl p-4 flex justify-between items-center border border-emerald-500/30";
+      newTx.innerHTML = `
         <div>
-          <p class="font-medium">${selectedNetwork} ${isData ? 'Data' : 'Airtime'}</p>
+          <p class="font-semibold">${selectedNetwork} Airtime</p>
           <p class="text-sm text-zinc-400">${phone}</p>
         </div>
         <div class="text-right">
@@ -326,86 +238,30 @@
           <p class="text-xs text-green-400">✓ Completed</p>
         </div>
       `;
-      txList.prepend(tx);
-      
-      alert(`✅ Payment Successful!\n\n${isData ? 'Data' : 'Airtime'} na \( {selectedNetwork} na ₦ \){amount} an aika zuwa ${phone}\n\nThank you for using Pi Testnet!`);
-      
-      // Clear form
+      txContainer.prepend(newTx);
+
+      alert(`✅ Biya ta Pi Testnet ta yi nasara!\n\n\( {selectedNetwork} na ₦ \){amount} an aika zuwa ${phone}`);
       document.getElementById('phoneInput').value = '';
     }
 
-    function toggleMode() {
-      currentMode = currentMode === 'user' ? 'admin' : 'user';
+    // Initialize
+    window.onload = () => {
+      populateNetworks();
       
-      document.getElementById('userMode').classList.toggle('hidden', currentMode !== 'user');
-      document.getElementById('adminMode').classList.toggle('hidden', currentMode !== 'admin');
-      
-      document.getElementById('modeText').textContent = currentMode === 'user' ? 'User Mode' : 'Admin Mode';
-    }
-
-    function populateAdminTable() {
-      const tbody = document.getElementById('adminTable');
-      tbody.innerHTML = `
-        <tr class="border-b border-zinc-800 hover:bg-zinc-800/50">
-          <td class="py-5 px-8">Just now</td>
-          <td class="py-5 px-8">user123.pi</td>
-          <td class="py-5 px-8">MTN</td>
-          <td class="py-5 px-8">08012345678</td>
-          <td class="py-5 px-8 font-medium">₦500</td>
-          <td class="py-5 px-8"><span class="px-4 py-1 bg-green-500/10 text-green-400 rounded-full text-xs">Success</span></td>
-        </tr>
-        <tr class="border-b border-zinc-800 hover:bg-zinc-800/50">
-          <td class="py-5 px-8">2 mins ago</td>
-          <td class="py-5 px-8">piuser45.pi</td>
-          <td class="py-5 px-8">Glo</td>
-          <td class="py-5 px-8">07098765432</td>
-          <td class="py-5 px-8 font-medium">₦1,000</td>
-          <td class="py-5 px-8"><span class="px-4 py-1 bg-green-500/10 text-green-400 rounded-full text-xs">Success</span></td>
-        </tr>
-        <tr class="hover:bg-zinc-800/50">
-          <td class="py-5 px-8">10 mins ago</td>
-          <td class="py-5 px-8">testuser.pi</td>
-          <td class="py-5 px-8">Airtel</td>
-          <td class="py-5 px-8">08123456789</td>
-          <td class="py-5 px-8 font-medium">₦200</td>
-          <td class="py-5 px-8"><span class="px-4 py-1 bg-amber-500/10 text-amber-400 rounded-full text-xs">Pending</span></td>
-        </tr>
-      `;
-    }
-
-    function populateRecentTx() {
-      const container = document.getElementById('recentTx');
-      container.innerHTML = `
-        <div class="bg-zinc-900 border border-emerald-500/20 rounded-2xl p-5 flex items-center justify-between">
+      // Sample transaction
+      document.getElementById('recentTx').innerHTML = `
+        <div class="bg-zinc-900 rounded-2xl p-4 flex justify-between items-center">
           <div>
-            <p class="font-medium">MTN Airtime</p>
+            <p class="font-semibold">MTN Airtime</p>
             <p class="text-sm text-zinc-400">08055551234</p>
           </div>
           <div class="text-right">
             <p class="font-bold">₦500</p>
-            <p class="text-xs text-green-400">Completed</p>
+            <p class="text-xs text-green-400">✓ Completed</p>
           </div>
         </div>
       `;
-    }
-
-    function refreshAdmin() {
-      alert("✅ Dashboard refreshed!");
-      populateAdminTable();
-    }
-
-    // Initialize everything
-    window.onload = function() {
-      populateNetworks();
-      setType(0);
-      populateRecentTx();
-      populateAdminTable();
-      
-      // Keyboard support
-      document.getElementById('amountInput').addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') initiatePayment();
-      });
     };
   </script>
 </body>
-</html>
+                                                                              </html>
